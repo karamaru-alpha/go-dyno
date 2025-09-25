@@ -4,8 +4,9 @@ import (
 	"errors"
 	"fmt"
 	"reflect"
-	"unsafe"
 	"sync/atomic"
+	"unsafe"
+
 	"github.com/ovechkin-dm/go-dyno/pkg/dynoconfig"
 )
 
@@ -24,7 +25,7 @@ const DynamicProxyName = "DynamicProxy"
 
 var counter atomic.Int64
 
-func Create(handler func(m reflect.Method, values []reflect.Value) []reflect.Value, cfg *dynoconfig.Config, t reflect.Type) (any, error) {	
+func Create(handler func(m reflect.Method, values []reflect.Value) []reflect.Value, cfg *dynoconfig.Config, t reflect.Type) (any, error) {
 	if t.Kind() != reflect.Interface {
 		return nil, errors.New("cannot create proxy for non-interface type")
 	}
@@ -97,9 +98,10 @@ func createMethod(
 ) unsafe.Pointer {
 	methodValue := structOfProxy.Method(num)
 	tp := methodValue.Type()
-	receiverType := reflect.TypeOf(reflect.TypeOf(0))
+	// receiverType := reflect.TypeOf(reflect.TypeOf(0))
 	receiverArgOffsetType := reflect.TypeOf([FramePointerOffset]int{})
-	inArgs := []reflect.Type{receiverType, receiverArgOffsetType}
+	// inArgs := []reflect.Type{receiverType, receiverArgOffsetType}
+	inArgs := []reflect.Type{receiverArgOffsetType}
 	outArgs := make([]reflect.Type, 0)
 
 	for nin := 0; nin < tp.NumIn(); nin++ {
@@ -115,7 +117,7 @@ func createMethod(
 		methodType = structOfProxy.Type().Method(num)
 	}
 	hf := func(values []reflect.Value) []reflect.Value {
-		withoutReceiver := values[2:]
+		withoutReceiver := values[1:]
 		return handler(methodType, withoutReceiver)
 	}
 	rv := reflect.MakeFunc(ftype, hf)
